@@ -81,3 +81,79 @@ Caused by: com.mojang.authlib.exceptions.MinecraftClientHttpException: Status: 4
 [17:50:53] [Worker-Main-26/INFO] (Minecraft) Found unifont_all_no_pua-16.0.03.hex, loading
 [17:50:53] [Worker-Main-10/INFO] (Minecraft) Found unifont_pua-16.0.03.hex, loading
 [17:50:53] [Worker-Main-8/INFO] (Minecraft) Found unifont_jp_patch-16.0.03.hex, loading
+[17:50:53] [Download-2/INFO] (Minecraft) Could not authorize you against Realms server: java.lang.RuntimeException: Failed to parse into SignedJWT: FabricMC
+[17:50:53] [Download-2/ERROR] (Minecraft) Failed to fetch Realms feature flags
+com.mojang.realmsclient.exception.RealmsServiceException: Realms authentication error with message 'java.lang.RuntimeException: Failed to parse into SignedJWT: FabricMC'
+	at knot/com.mojang.realmsclient.client.RealmsClient.execute(RealmsClient.java:536) ~[minecraft-clientOnly-6227aad8ee-1.21.10-loom.mappings.1_21_10.layered+hash.2198-v2.jar:?]
+	at knot/com.mojang.realmsclient.client.RealmsClient.fetchFeatureFlags(RealmsClient.java:189) [minecraft-clientOnly-6227aad8ee-1.21.10-loom.mappings.1_21_10.layered+hash.2198-v2.jar:?]
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.run(CompletableFuture.java:1789) [?:?]
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1090) [?:?]
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614) [?:?]
+	at java.base/java.lang.Thread.run(Thread.java:1474) [?:?]
+[17:50:53] [Render thread/INFO] (Minecraft) OpenAL initialized on device Razer Kraken V3 HyperSense Analog Stereo
+[17:50:53] [Render thread/INFO] (Minecraft) Sound engine started
+[17:50:53] [Render thread/INFO] (Minecraft) Created: 512x256x0 minecraft:textures/atlas/particles.png-atlas
+[17:50:53] [Render thread/INFO] (Minecraft) Created: 128x64x0 minecraft:textures/atlas/decorated_pot.png-atlas
+[17:50:53] [Render thread/INFO] (Minecraft) Created: 2048x1024x0 minecraft:textures/atlas/armor_trims.png-atlas
+[17:50:53] [Render thread/INFO] (Minecraft) Created: 512x256x0 minecraft:textures/atlas/paintings.png-atlas
+[17:50:53] [Render thread/INFO] (Minecraft) Created: 512x512x0 minecraft:textures/atlas/shield_patterns.png-atlas
+[17:50:53] [Render thread/INFO] (Minecraft) Created: 1024x512x4 minecraft:textures/atlas/blocks.png-atlas
+[17:50:53] [Render thread/INFO] (Minecraft) Created: 512x256x0 minecraft:textures/atlas/chest.png-atlas
+[17:50:53] [Render thread/INFO] (Minecraft) Created: 512x512x0 minecraft:textures/atlas/banner_patterns.png-atlas
+[17:50:53] [Render thread/INFO] (Minecraft) Created: 512x256x0 minecraft:textures/atlas/beds.png-atlas
+[17:50:53] [Render thread/INFO] (Minecraft) Created: 1024x512x0 minecraft:textures/atlas/gui.png-atlas
+[17:50:53] [Render thread/INFO] (Minecraft) Created: 64x64x0 minecraft:textures/atlas/map_decorations.png-atlas
+[17:50:53] [Render thread/INFO] (Minecraft) Created: 256x256x0 minecraft:textures/atlas/signs.png-atlas
+[17:50:53] [Render thread/INFO] (Minecraft) Created: 512x256x0 minecraft:textures/atlas/shulker_boxes.png-atlas
+[17:50:53] [IO-Worker-1/INFO] (Minecraft) Could not authorize you against Realms server: java.lang.RuntimeException: Failed to parse into SignedJWT: FabricMC
+[17:50:53] [IO-Worker-1/ERROR] (Minecraft) Couldn't connect to realms
+com.mojang.realmsclient.exception.RealmsServiceException: Realms authentication error with message 'java.lang.RuntimeException: Failed to parse into SignedJWT: FabricMC'
+	at knot/com.mojang.realmsclient.client.RealmsClient.execute(RealmsClient.java:536) ~[minecraft-clientOnly-6227aad8ee-1.21.10-loom.mappings.1_21_10.layered+hash.2198-v2.jar:?]
+	at knot/com.mojang.realmsclient.client.RealmsClient.clientCompatible(RealmsClient.java:316) ~[minecraft-clientOnly-6227aad8ee-1.21.10-loom.mappings.1_21_10.layered+hash.2198-v2.jar:?]
+	at knot/com.mojang.realmsclient.RealmsAvailability.method_52627(RealmsAvailability.java:49) [minecraft-clientOnly-6227aad8ee-1.21.10-loom.mappings.1_21_10.layered+hash.2198-v2.jar:?]
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.run(CompletableFuture.java:1789) [?:?]
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1090) [?:?]
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614) [?:?]
+	at java.base/java.lang.Thread.run(Thread.java:1474) [?:?]
+[17:50:57] [Render thread/INFO] (Minecraft) Loaded 1461 recipes
+[17:50:57] [Render thread/INFO] (Minecraft) Loaded 1574 advancements
+[17:50:57] [Render thread/INFO] (BiomeModificationImpl) Applied 0 biome modifications to 0 of 65 new biomes in 559.8 μs
+[17:50:57] [Server thread/INFO] (Minecraft) Starting integrated minecraft server version 1.21.10
+[17:50:57] [Server thread/INFO] (Minecraft) Generating keypair
+[17:50:58] [Server thread/INFO] (Minecraft) Loading 0 persistent chunks...
+[17:50:58] [Server thread/INFO] (Minecraft) Loading 49 chunks for player spawn...
+[17:50:58] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[17:50:58] [Server thread/INFO] (Minecraft) Time elapsed: 474 ms
+[17:50:58] [Server thread/INFO] (Minecraft) Player237[local:E:8ba1ffbd] logged in with entity id 71 at (-38.16441962214363, 64.0, -280.51851991495676)
+[17:50:58] [Server thread/INFO] (Minecraft) Player237 joined the game
+[17:50:58] [Server thread/INFO] (Minecraft) Changing view distance to 12, from 10
+[17:50:58] [Server thread/INFO] (Minecraft) Changing simulation distance to 12, from 0
+[17:50:58] [Render thread/INFO] (Minecraft) Resizing Dynamic Transforms UBO, capacity limit of 2 reached during a single frame. New capacity will be 4.
+[17:50:58] [Render thread/INFO] (Minecraft) Resizing Dynamic Transforms UBO, capacity limit of 4 reached during a single frame. New capacity will be 8.
+[17:50:58] [Render thread/INFO] (Minecraft) Loaded 2 advancements
+[17:50:58] [Render thread/INFO] (Minecraft) Resizing Dynamic Transforms UBO, capacity limit of 8 reached during a single frame. New capacity will be 16.
+[17:50:58] [Render thread/INFO] (Minecraft) Resizing Dynamic Transforms UBO, capacity limit of 16 reached during a single frame. New capacity will be 32.
+[17:50:58] [Render thread/INFO] (Minecraft) Resizing Dynamic Transforms UBO, capacity limit of 32 reached during a single frame. New capacity will be 64.
+[17:50:58] [Render thread/INFO] (Minecraft) Resizing Dynamic Transforms UBO, capacity limit of 64 reached during a single frame. New capacity will be 128.
+[17:50:59] [Render thread/INFO] (Minecraft) Resizing Dynamic Transforms UBO, capacity limit of 128 reached during a single frame. New capacity will be 256.
+[17:50:59] [Render thread/INFO] (Minecraft) Resizing Dynamic Transforms UBO, capacity limit of 256 reached during a single frame. New capacity will be 512.
+[17:50:59] [Render thread/INFO] (Minecraft) Resizing Dynamic Transforms UBO, capacity limit of 512 reached during a single frame. New capacity will be 1024.
+[17:50:59] [Server thread/INFO] (Minecraft) Saving and pausing game...
+[17:50:59] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:overworld
+[17:50:59] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:the_end
+[17:50:59] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:the_nether
+[17:50:59] [Render thread/INFO] (Minecraft) Resizing Dynamic Transforms UBO, capacity limit of 1024 reached during a single frame. New capacity will be 2048.
+[17:51:40] [Server thread/INFO] (Minecraft) [Not Secure] <Player237> x: -41, y: 63, z: -278
+[17:51:40] [Render thread/INFO] (Minecraft) [CHAT] <Player237> x: -41, y: 63, z: -278
+[17:51:50] [Server thread/INFO] (Minecraft) [Not Secure] <Player237> x: -35, y: 63, z: -280
+[17:51:50] [Render thread/INFO] (Minecraft) [CHAT] <Player237> x: -35, y: 63, z: -280
+[17:51:50] [Server thread/INFO] (Minecraft) Saving and pausing game...
+[17:51:50] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:overworld
+[17:51:50] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:the_end
+[17:51:50] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:the_nether
+[17:54:03] [Render thread/INFO] (Minecraft) Resizing Dynamic Transforms UBO, capacity limit of 2048 reached during a single frame. New capacity will be 4096.
+[17:54:30] [Render thread/INFO] (Minecraft) Loaded 12 advancements
+[17:54:32] [Render thread/WARN] (Minecraft) Unable to play empty soundEvent: minecraft:entity.salmon.ambient
+[17:55:35] [Server thread/INFO] (Minecraft) Player237 was slain by Guardian
+[17:55:35] [Render thread/INFO] (Minecraft) [System] [CHAT] Player237 was slain by Guardian
+[17:55:35] [Render thread/INFO] (Minecraft) Loaded 50 advancements

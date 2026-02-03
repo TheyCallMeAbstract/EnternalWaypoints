@@ -26,22 +26,22 @@ public class WaypointConfigScreen extends Screen {
     private TabButton currentTab = TabButton.APPEARANCE;
     
     // Appearance Tab Components
-    private SimpleSlider frameWidthSlider;
-    private SimpleSlider frameHeightSlider;
-    private SimpleSlider frameOpacitySlider;
-    private SimpleSlider beamHeightSlider;
-    private SimpleSlider beamRadiusSlider;
-    private SimpleSlider beamOpacitySlider;
-    private SimpleSlider rotationSpeedSlider;
+    private ConfigSlider frameWidthSlider;
+    private ConfigSlider frameHeightSlider;
+    private ConfigSlider frameOpacitySlider;
+    private ConfigSlider beamHeightSlider;
+    private ConfigSlider beamRadiusSlider;
+    private ConfigSlider beamOpacitySlider;
+    private ConfigSlider rotationSpeedSlider;
     private CycleButton<Boolean> frameEnabledButton;
     private CycleButton<Boolean> beamEnabledButton;
     private CycleButton<Boolean> rotationEnabledButton;
     
     // Rendering Tab Components
-    private SimpleSlider renderDistanceSlider;
-    private SimpleSlider fadeDistanceSlider;
-    private SimpleSlider glowIntensitySlider;
-    private SimpleSlider labelScaleSlider;
+    private ConfigSlider renderDistanceSlider;
+    private ConfigSlider fadeDistanceSlider;
+    private ConfigSlider glowIntensitySlider;
+    private ConfigSlider labelScaleSlider;
     private CycleButton<Boolean> fadeWithDistanceButton;
     private CycleButton<Boolean> enableGlowButton;
     private CycleButton<Boolean> showLabelsButton;
@@ -212,7 +212,7 @@ public class WaypointConfigScreen extends Screen {
         addRenderableWidget(frameEnabledButton);
         y += spacing;
         
-        frameWidthSlider = new SimpleSlider(x, y, width, 20, 
+        frameWidthSlider = new ConfigSlider(x, y, width, 20, 
             Component.literal("Width: "), Component.literal(""), 
             0.1, 2.0, config.beaconAppearance.frameWidth, 0.1, val -> {
                 config.beaconAppearance.frameWidth = val.floatValue();
@@ -221,7 +221,7 @@ public class WaypointConfigScreen extends Screen {
         addRenderableWidget(frameWidthSlider);
         y += spacing;
         
-        frameHeightSlider = new SimpleSlider(x, y, width, 20, 
+        frameHeightSlider = new ConfigSlider(x, y, width, 20, 
             Component.literal("Height: "), Component.literal(""), 
             0.1, 2.0, config.beaconAppearance.frameHeight, 0.1, val -> {
                 config.beaconAppearance.frameHeight = val.floatValue();
@@ -230,7 +230,7 @@ public class WaypointConfigScreen extends Screen {
         addRenderableWidget(frameHeightSlider);
         y += spacing;
         
-        frameOpacitySlider = new SimpleSlider(x, y, width, 20, 
+        frameOpacitySlider = new ConfigSlider(x, y, width, 20, 
             Component.literal("Opacity: "), Component.literal(""), 
             0.0, 1.0, config.beaconAppearance.frameOpacity, 0.05, val -> {
                 config.beaconAppearance.frameOpacity = val.floatValue();
@@ -251,7 +251,7 @@ public class WaypointConfigScreen extends Screen {
         addRenderableWidget(beamEnabledButton);
         y += spacing;
         
-        beamHeightSlider = new SimpleSlider(x, y, width, 20, 
+        beamHeightSlider = new ConfigSlider(x, y, width, 20, 
             Component.literal("Height: "), Component.literal(""), 
             50, 512, config.beaconAppearance.beamHeight, 10, val -> {
                 config.beaconAppearance.beamHeight = val.floatValue();
@@ -260,7 +260,7 @@ public class WaypointConfigScreen extends Screen {
         addRenderableWidget(beamHeightSlider);
         y += spacing;
         
-        beamRadiusSlider = new SimpleSlider(x, y, width, 20, 
+        beamRadiusSlider = new ConfigSlider(x, y, width, 20, 
             Component.literal("Radius: "), Component.literal(""), 
             0.1, 1.0, config.beaconAppearance.beamInnerRadius, 0.05, val -> {
                 config.beaconAppearance.beamInnerRadius = val.floatValue();
@@ -270,7 +270,7 @@ public class WaypointConfigScreen extends Screen {
         addRenderableWidget(beamRadiusSlider);
         y += spacing;
         
-        beamOpacitySlider = new SimpleSlider(x, y, width, 20, 
+        beamOpacitySlider = new ConfigSlider(x, y, width, 20, 
             Component.literal("Opacity: "), Component.literal(""), 
             0.0, 1.0, config.beaconAppearance.beamOpacity, 0.05, val -> {
                 config.beaconAppearance.beamOpacity = val.floatValue();
@@ -291,7 +291,7 @@ public class WaypointConfigScreen extends Screen {
         addRenderableWidget(rotationEnabledButton);
         y += spacing;
         
-        rotationSpeedSlider = new SimpleSlider(x, y, width, 20, 
+        rotationSpeedSlider = new ConfigSlider(x, y, width, 20, 
             Component.literal("Speed: "), Component.literal(""), 
             0.0, 2.0, config.beaconAppearance.rotationSpeed, 0.1, val -> {
                 config.beaconAppearance.rotationSpeed = val.floatValue();
@@ -310,7 +310,7 @@ public class WaypointConfigScreen extends Screen {
         // Distance Settings
         y += 15;
         
-        renderDistanceSlider = new SimpleSlider(x, y, width, 20, 
+        renderDistanceSlider = new ConfigSlider(x, y, width, 20, 
             Component.literal("Render Distance: "), Component.literal(""), 
             50, 512, config.rendering.maxRenderDistance, 10, val -> {
                 config.rendering.maxRenderDistance = val.floatValue();
@@ -326,7 +326,7 @@ public class WaypointConfigScreen extends Screen {
         addRenderableWidget(fadeWithDistanceButton);
         y += spacing;
         
-        fadeDistanceSlider = new SimpleSlider(x, y, width, 20, 
+        fadeDistanceSlider = new ConfigSlider(x, y, width, 20, 
             Component.literal("Fade Start: "), Component.literal(""), 
             20, 200, config.rendering.fadeStartDistance, 5, val -> {
                 config.rendering.fadeStartDistance = val.floatValue();
@@ -346,7 +346,7 @@ public class WaypointConfigScreen extends Screen {
         addRenderableWidget(enableGlowButton);
         y += spacing;
         
-        glowIntensitySlider = new SimpleSlider(x, y, width, 20, 
+        glowIntensitySlider = new ConfigSlider(x, y, width, 20, 
             Component.literal("Intensity: "), Component.literal(""), 
             0.0, 2.0, config.rendering.glowIntensity, 0.1, val -> {
                 config.rendering.glowIntensity = val.floatValue();
@@ -367,7 +367,7 @@ public class WaypointConfigScreen extends Screen {
         addRenderableWidget(showLabelsButton);
         y += spacing;
         
-        labelScaleSlider = new SimpleSlider(x, y, width, 20, 
+        labelScaleSlider = new ConfigSlider(x, y, width, 20, 
             Component.literal("Scale: "), Component.literal(""), 
             0.5, 3.0, config.rendering.labelScale, 0.1, val -> {
                 config.rendering.labelScale = val.floatValue();
@@ -463,17 +463,17 @@ public class WaypointConfigScreen extends Screen {
         previewWidget.updateConfig();
         
         if (frameWidthSlider != null) {
-            frameWidthSlider.value = config.beaconAppearance.frameWidth;
-            frameHeightSlider.value = config.beaconAppearance.frameHeight;
-            frameOpacitySlider.value = config.beaconAppearance.frameOpacity;
+            frameWidthSlider.setValue(config.beaconAppearance.frameWidth);
+            frameHeightSlider.setValue(config.beaconAppearance.frameHeight);
+            frameOpacitySlider.setValue(config.beaconAppearance.frameOpacity);
             frameEnabledButton.setValue(config.beaconAppearance.frameEnabled);
             
-            beamHeightSlider.value = config.beaconAppearance.beamHeight;
-            beamRadiusSlider.value = config.beaconAppearance.beamInnerRadius;
-            beamOpacitySlider.value = config.beaconAppearance.beamOpacity;
+            beamHeightSlider.setValue(config.beaconAppearance.beamHeight);
+            beamRadiusSlider.setValue(config.beaconAppearance.beamInnerRadius);
+            beamOpacitySlider.setValue(config.beaconAppearance.beamOpacity);
             beamEnabledButton.setValue(config.beaconAppearance.beamEnabled);
             
-            rotationSpeedSlider.value = config.beaconAppearance.rotationSpeed;
+            rotationSpeedSlider.setValue(config.beaconAppearance.rotationSpeed);
             rotationEnabledButton.setValue(config.beaconAppearance.rotationEnabled);
         }
     }
