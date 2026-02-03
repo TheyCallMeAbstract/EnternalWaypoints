@@ -3,7 +3,8 @@
 	"package": "com.entwaypoints.mixin.client",
 	"compatibilityLevel": "JAVA_21",
 	"client": [
-		"ExampleClientMixin"
+		"ExampleClientMixin",
+		"BeaconRendererAccessor"
 	],
 	"injectors": {
 		"defaultRequire": 1

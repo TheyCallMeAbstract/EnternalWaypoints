@@ -21,7 +21,15 @@ public class SimpleSlider extends Button {
     public SimpleSlider(int x, int y, int width, int height, Component prefix, Component suffix, 
                        double min, double max, double currentValue, double step, Consumer<Double> onApply) {
         super(x, y, width, height, Component.empty(), 
-              button -> {}, // Empty onPress - we handle clicks manually
+              button -> {
+                  // When button is pressed, update value based on mouse position
+                  double mouseX = Minecraft.getInstance().mouseHandler.xpos() * 
+                                  Minecraft.getInstance().getWindow().getGuiScaledWidth() / 
+                                  Minecraft.getInstance().getWindow().getScreenWidth();
+                  if (button instanceof SimpleSlider slider) {
+                      slider.setValueFromMouse(mouseX);
+                  }
+              },
               DEFAULT_NARRATION);
         this.prefix = prefix;
         this.suffix = suffix;
@@ -50,13 +58,6 @@ public class SimpleSlider extends Button {
         this.value = Mth.clamp(newValue, min, max);
         this.updateMessage();
         this.onApply.accept(this.value);
-    }
-
-    public void onClick(double mouseX, double mouseY) {
-        // Start dragging when clicked
-        isDragging = true;
-        // Update value based on click position
-        setValueFromMouse(mouseX);
     }
 
     @Override
