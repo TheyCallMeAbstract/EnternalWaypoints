@@ -1,6 +1,5 @@
 package com.entwaypoints.features;
 
-import com.entwaypoints.ui.WaypointConfigScreen;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
@@ -29,7 +28,7 @@ public class KeybindManager {
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (configKey.consumeClick()) {
-                client.setScreen(new WaypointConfigScreen(client.screen));
+                com.entwaypoints.ui.ScreenHelper.openConfigScreen(client);
             }
             
             while (clearKey.consumeClick()) {
