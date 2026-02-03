@@ -10,6 +10,6 @@ public class EnternalWaypointsClient implements ClientModInitializer {
 		com.entwaypoints.features.PingWaypointManager.init();
 		com.entwaypoints.features.DynamicWaypointSelector.init();
 		com.entwaypoints.render.WaypointRenderer.init();
-		com.entwaypoints.config.WaypointConfig.load();
+		com.entwaypoints.config.EnhancedWaypointConfig.load();
 	}
 }

@@ -1,0 +1,551 @@
+package com.entwaypoints.ui;
+
+import com.entwaypoints.config.EnhancedWaypointConfig;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.CycleButton;
+import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.CommonComponents;
+import net.minecraft.network.chat.Component;
+
+/**
+ * Main configuration screen with structured panels and real-time 3D preview
+ */
+public class WaypointConfigScreen extends Screen {
+    private final Screen lastScreen;
+    private EnhancedWaypointConfig config;
+    
+    // UI Components
+    private WaypointPreviewWidget previewWidget;
+    private TabButton currentTab = TabButton.APPEARANCE;
+    
+    // Appearance Tab Components
+    private SimpleSlider frameWidthSlider;
+    private SimpleSlider frameHeightSlider;
+    private SimpleSlider frameOpacitySlider;
+    private SimpleSlider beamHeightSlider;
+    private SimpleSlider beamRadiusSlider;
+    private SimpleSlider beamOpacitySlider;
+    private SimpleSlider rotationSpeedSlider;
+    private CycleButton<Boolean> frameEnabledButton;
+    private CycleButton<Boolean> beamEnabledButton;
+    private CycleButton<Boolean> rotationEnabledButton;
+    
+    // Rendering Tab Components
+    private SimpleSlider renderDistanceSlider;
+    private SimpleSlider fadeDistanceSlider;
+    private SimpleSlider glowIntensitySlider;
+    private SimpleSlider labelScaleSlider;
+    private CycleButton<Boolean> fadeWithDistanceButton;
+    private CycleButton<Boolean> enableGlowButton;
+    private CycleButton<Boolean> showLabelsButton;
+    
+    // Preset Components
+    private CycleButton<String> presetSelector;
+    private Button savePresetButton;
+    private Button deletePresetButton;
+    private EditBox presetNameField;
+    private EditBox presetDescField;
+    
+    // Keybind Tab Components
+    private Button pingKeyButton;
+    private Button configKeyButton;
+    private Button cycleKeyButton;
+    private Button clearKeyButton;
+
+    public WaypointConfigScreen(Screen lastScreen) {
+        super(Component.literal("Waypoint Configuration"));
+        this.lastScreen = lastScreen;
+        this.config = EnhancedWaypointConfig.getInstance();
+    }
+
+    @Override
+    public void init() {
+        super.init();
+        
+        // Create preview widget
+        previewWidget = new WaypointPreviewWidget(width - 220, 40, 180, 180);
+        
+        // Create tab buttons
+        int tabX = 20;
+        int tabY = 40;
+        int tabWidth = 100;
+        int tabHeight = 20;
+        int tabSpacing = 5;
+        
+        for (TabButton tab : TabButton.values()) {
+            Button tabButton = Button.builder(Component.literal(tab.getDisplayName()), button -> {
+                currentTab = tab;
+                rebuildConfigWidgets();
+            }).bounds(tabX, tabY, tabWidth, tabHeight).build();
+            
+            addRenderableWidget(tabButton);
+            tabX += tabWidth + tabSpacing;
+        }
+        
+        // Create preset selector at the top
+        presetSelector = CycleButton.builder(Component::literal)
+            .withValues("default", "neon", "subtle")
+            .withInitialValue(config.currentPreset)
+            .withTooltip(preset -> Tooltip.create(Component.literal(getPresetDescription(preset))))
+            .create(this.width - 320, 10, 100, 20, Component.literal("Preset:"), (button, preset) -> {
+                config.applyPreset(preset);
+                refreshAllWidgets();
+            });
+        addRenderableWidget(presetSelector);
+        
+        savePresetButton = Button.builder(Component.literal("Save Preset"), button -> {
+            openSavePresetDialog();
+        }).bounds(this.width - 210, 10, 80, 20).build();
+        addRenderableWidget(savePresetButton);
+        
+        // Build initial widgets for current tab
+        rebuildConfigWidgets();
+    }
+
+    private void rebuildConfigWidgets() {
+        // Clear existing widgets except tabs and preset controls
+        clearConfigWidgets();
+        
+        switch (currentTab) {
+            case APPEARANCE:
+                buildAppearanceTab();
+                break;
+            case RENDERING:
+                buildRenderingTab();
+                break;
+            case KEYBINDS:
+                buildKeybindsTab();
+                break;
+            case PRESETS:
+                buildPresetsTab();
+                break;
+        }
+        
+        // Always add preview widget and close button
+        addRenderableWidget(previewWidget);
+        
+        addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, button -> {
+            config.save();
+            onClose();
+        }).bounds(this.width / 2 - 50, this.height - 30, 100, 20).build());
+    }
+
+    private void clearConfigWidgets() {
+        // We need to clear renderables and children, but keep the persistent ones
+        // Since we don't have easy access to remove specific widgets, let's just clear all and re-add tabs/presets
+        this.clearWidgets(); // This clears everything
+        
+        // Re-add tabs
+        int tabX = 20;
+        int tabY = 40;
+        int tabWidth = 100;
+        int tabHeight = 20;
+        int tabSpacing = 5;
+        
+        for (TabButton tab : TabButton.values()) {
+            Button tabButton = Button.builder(Component.literal(tab.getDisplayName()), button -> {
+                currentTab = tab;
+                rebuildConfigWidgets();
+            }).bounds(tabX, tabY, tabWidth, tabHeight).build();
+            addRenderableWidget(tabButton);
+            tabX += tabWidth + tabSpacing;
+        }
+        
+        addRenderableWidget(presetSelector);
+        addRenderableWidget(savePresetButton);
+    }
+
+    private void buildAppearanceTab() {
+        int x = 20;
+        int y = 80;
+        int spacing = 25;
+        
+        // Frame Settings
+        y += 20;
+        
+        frameEnabledButton = CycleButton.booleanBuilder(Component.literal("Enabled"), Component.literal("Disabled"))
+            .withInitialValue(config.beaconAppearance.frameEnabled)
+            .create(x, y, 150, 20, Component.literal("Frame"), (button, enabled) -> {
+                config.beaconAppearance.frameEnabled = enabled;
+                previewWidget.updateConfig();
+            });
+        addRenderableWidget(frameEnabledButton);
+        y += spacing;
+        
+        frameWidthSlider = new SimpleSlider(x, y, 150, 20, 
+            Component.literal("Width: "), Component.literal(""), 
+            0.1, 2.0, config.beaconAppearance.frameWidth, 0.1, val -> {
+                config.beaconAppearance.frameWidth = val.floatValue();
+                previewWidget.updateConfig();
+            });
+        addRenderableWidget(frameWidthSlider);
+        y += spacing;
+        
+        frameHeightSlider = new SimpleSlider(x, y, 150, 20, 
+            Component.literal("Height: "), Component.literal(""), 
+            0.1, 2.0, config.beaconAppearance.frameHeight, 0.1, val -> {
+                config.beaconAppearance.frameHeight = val.floatValue();
+                previewWidget.updateConfig();
+            });
+        addRenderableWidget(frameHeightSlider);
+        y += spacing;
+        
+        frameOpacitySlider = new SimpleSlider(x, y, 150, 20, 
+            Component.literal("Opacity: "), Component.literal(""), 
+            0.0, 1.0, config.beaconAppearance.frameOpacity, 0.05, val -> {
+                config.beaconAppearance.frameOpacity = val.floatValue();
+                previewWidget.updateConfig();
+            });
+        addRenderableWidget(frameOpacitySlider);
+        y += spacing + 20;
+        
+        // Beam Settings
+        y += 20;
+        
+        beamEnabledButton = CycleButton.booleanBuilder(Component.literal("Enabled"), Component.literal("Disabled"))
+            .withInitialValue(config.beaconAppearance.beamEnabled)
+            .create(x, y, 150, 20, Component.literal("Beam"), (button, enabled) -> {
+                config.beaconAppearance.beamEnabled = enabled;
+                previewWidget.updateConfig();
+            });
+        addRenderableWidget(beamEnabledButton);
+        y += spacing;
+        
+        beamHeightSlider = new SimpleSlider(x, y, 150, 20, 
+            Component.literal("Height: "), Component.literal(""), 
+            50, 512, config.beaconAppearance.beamHeight, 10, val -> {
+                config.beaconAppearance.beamHeight = val.floatValue();
+                previewWidget.updateConfig();
+            });
+        addRenderableWidget(beamHeightSlider);
+        y += spacing;
+        
+        beamRadiusSlider = new SimpleSlider(x, y, 150, 20, 
+            Component.literal("Radius: "), Component.literal(""), 
+            0.1, 1.0, config.beaconAppearance.beamInnerRadius, 0.05, val -> {
+                config.beaconAppearance.beamInnerRadius = val.floatValue();
+                config.beaconAppearance.beamOuterRadius = val.floatValue() + 0.05f;
+                previewWidget.updateConfig();
+            });
+        addRenderableWidget(beamRadiusSlider);
+        y += spacing;
+        
+        beamOpacitySlider = new SimpleSlider(x, y, 150, 20, 
+            Component.literal("Opacity: "), Component.literal(""), 
+            0.0, 1.0, config.beaconAppearance.beamOpacity, 0.05, val -> {
+                config.beaconAppearance.beamOpacity = val.floatValue();
+                previewWidget.updateConfig();
+            });
+        addRenderableWidget(beamOpacitySlider);
+        y += spacing + 20;
+        
+        // Animation Settings
+        y += 20;
+        
+        rotationEnabledButton = CycleButton.booleanBuilder(Component.literal("Enabled"), Component.literal("Disabled"))
+            .withInitialValue(config.beaconAppearance.rotationEnabled)
+            .create(x, y, 150, 20, Component.literal("Rotation"), (button, enabled) -> {
+                config.beaconAppearance.rotationEnabled = enabled;
+                previewWidget.updateConfig();
+            });
+        addRenderableWidget(rotationEnabledButton);
+        y += spacing;
+        
+        rotationSpeedSlider = new SimpleSlider(x, y, 150, 20, 
+            Component.literal("Speed: "), Component.literal(""), 
+            0.0, 2.0, config.beaconAppearance.rotationSpeed, 0.1, val -> {
+                config.beaconAppearance.rotationSpeed = val.floatValue();
+                previewWidget.updateConfig();
+            });
+        addRenderableWidget(rotationSpeedSlider);
+    }
+
+    private void buildRenderingTab() {
+        int x = 20;
+        int y = 80;
+        int spacing = 25;
+        
+        // Distance Settings
+        y += 20;
+        
+        renderDistanceSlider = new SimpleSlider(x, y, 150, 20, 
+            Component.literal("Render Distance: "), Component.literal(""), 
+            50, 512, config.rendering.maxRenderDistance, 10, val -> {
+                config.rendering.maxRenderDistance = val.floatValue();
+            });
+        addRenderableWidget(renderDistanceSlider);
+        y += spacing;
+        
+        fadeWithDistanceButton = CycleButton.booleanBuilder(Component.literal("Enabled"), Component.literal("Disabled"))
+            .withInitialValue(config.rendering.fadeWithDistance)
+            .create(x, y, 150, 20, Component.literal("Distance Fade"), (button, enabled) -> {
+                config.rendering.fadeWithDistance = enabled;
+            });
+        addRenderableWidget(fadeWithDistanceButton);
+        y += spacing;
+        
+        fadeDistanceSlider = new SimpleSlider(x, y, 150, 20, 
+            Component.literal("Fade Start: "), Component.literal(""), 
+            20, 200, config.rendering.fadeStartDistance, 5, val -> {
+                config.rendering.fadeStartDistance = val.floatValue();
+            });
+        addRenderableWidget(fadeDistanceSlider);
+        y += spacing + 20;
+        
+        // Visual Settings
+        y += 20;
+        
+        enableGlowButton = CycleButton.booleanBuilder(Component.literal("Enabled"), Component.literal("Disabled"))
+            .withInitialValue(config.rendering.enableGlow)
+            .create(x, y, 150, 20, Component.literal("Glow Effect"), (button, enabled) -> {
+                config.rendering.enableGlow = enabled;
+                previewWidget.updateConfig();
+            });
+        addRenderableWidget(enableGlowButton);
+        y += spacing;
+        
+        glowIntensitySlider = new SimpleSlider(x, y, 150, 20, 
+            Component.literal("Intensity: "), Component.literal(""), 
+            0.0, 2.0, config.rendering.glowIntensity, 0.1, val -> {
+                config.rendering.glowIntensity = val.floatValue();
+                previewWidget.updateConfig();
+            });
+        addRenderableWidget(glowIntensitySlider);
+        y += spacing + 20;
+        
+        // Text Settings
+        y += 20;
+        
+        showLabelsButton = CycleButton.booleanBuilder(Component.literal("Enabled"), Component.literal("Disabled"))
+            .withInitialValue(config.rendering.showLabels)
+            .create(x, y, 150, 20, Component.literal("Show Labels"), (button, enabled) -> {
+                config.rendering.showLabels = enabled;
+                previewWidget.updateConfig();
+            });
+        addRenderableWidget(showLabelsButton);
+        y += spacing;
+        
+        labelScaleSlider = new SimpleSlider(x, y, 150, 20, 
+            Component.literal("Scale: "), Component.literal(""), 
+            0.5, 3.0, config.rendering.labelScale, 0.1, val -> {
+                config.rendering.labelScale = val.floatValue();
+                previewWidget.updateConfig();
+            });
+        addRenderableWidget(labelScaleSlider);
+    }
+
+    private void buildKeybindsTab() {
+        int x = 20;
+        int y = 80;
+        int spacing = 30;
+        
+        y += 30;
+        
+        pingKeyButton = Button.builder(Component.literal("Ping Key: " + config.keybinds.pingKey), button -> {
+            // Open keybinding dialog
+        }).bounds(x, y, 200, 20).build();
+        addRenderableWidget(pingKeyButton);
+        y += spacing;
+        
+        configKeyButton = Button.builder(Component.literal("Config Key: " + config.keybinds.configKey), button -> {
+            // Open keybinding dialog
+        }).bounds(x, y, 200, 20).build();
+        addRenderableWidget(configKeyButton);
+        y += spacing;
+        
+        cycleKeyButton = Button.builder(Component.literal("Cycle Key: " + config.keybinds.cycleWaypointKey), button -> {
+            // Open keybinding dialog
+        }).bounds(x, y, 200, 20).build();
+        addRenderableWidget(cycleKeyButton);
+        y += spacing;
+        
+        clearKeyButton = Button.builder(Component.literal("Clear Key: " + config.keybinds.clearWaypointsKey), button -> {
+            // Open keybinding dialog
+        }).bounds(x, y, 200, 20).build();
+        addRenderableWidget(clearKeyButton);
+        y += spacing + 20;
+    }
+
+    private void buildPresetsTab() {
+        int x = 20;
+        int y = 80;
+        int spacing = 25;
+        
+        y += 30;
+        
+        // Preset name field
+        y += 15;
+        presetNameField = new EditBox(this.font, x, y, 200, 20, Component.literal("Preset Name"));
+        presetNameField.setMaxLength(32);
+        addRenderableWidget(presetNameField);
+        y += spacing + 5;
+        
+        // Preset description field
+        y += 15;
+        presetDescField = new EditBox(this.font, x, y, 200, 60, Component.literal("Description"));
+        presetDescField.setMaxLength(128);
+        addRenderableWidget(presetDescField);
+        y += 65 + 20;
+        
+        // Save current settings as preset
+        Button saveNewPresetButton = Button.builder(Component.literal("Save Current as Preset"), button -> {
+            String name = presetNameField.getValue().trim();
+            String desc = presetDescField.getValue().trim();
+            if (!name.isEmpty()) {
+                String id = name.toLowerCase().replaceAll("[^a-z0-9]", "_");
+                config.saveAsPreset(id, name, desc);
+                presetNameField.setValue("");
+                presetDescField.setValue("");
+            }
+        }).bounds(x, y, 200, 20).build();
+        addRenderableWidget(saveNewPresetButton);
+        y += spacing + 10;
+        
+        // Delete preset button
+        deletePresetButton = Button.builder(Component.literal("Delete Current Preset"), button -> {
+            if (!"default".equals(config.currentPreset)) {
+                // Implement preset deletion
+                config.currentPreset = "default";
+                config.applyPreset("default");
+            }
+        }).bounds(x, y, 200, 20).build();
+        addRenderableWidget(deletePresetButton);
+    }
+
+    private void refreshAllWidgets() {
+        // Refresh all widget values from current config
+        previewWidget.updateConfig();
+        
+        if (frameWidthSlider != null) {
+            frameWidthSlider.value = config.beaconAppearance.frameWidth;
+            frameHeightSlider.value = config.beaconAppearance.frameHeight;
+            frameOpacitySlider.value = config.beaconAppearance.frameOpacity;
+            frameEnabledButton.setValue(config.beaconAppearance.frameEnabled);
+            
+            beamHeightSlider.value = config.beaconAppearance.beamHeight;
+            beamRadiusSlider.value = config.beaconAppearance.beamInnerRadius;
+            beamOpacitySlider.value = config.beaconAppearance.beamOpacity;
+            beamEnabledButton.setValue(config.beaconAppearance.beamEnabled);
+            
+            rotationSpeedSlider.value = config.beaconAppearance.rotationSpeed;
+            rotationEnabledButton.setValue(config.beaconAppearance.rotationEnabled);
+        }
+    }
+
+    private String getPresetDescription(String preset) {
+        switch (preset) {
+            case "default": return "Traditional Minecraft beacon appearance";
+            case "neon": return "Bright, modern beacon with enhanced glow";
+            case "subtle": return "Minimal, understated beacon design";
+            default: return "Custom preset";
+        }
+    }
+
+    private void openSavePresetDialog() {
+        currentTab = TabButton.PRESETS;
+        rebuildConfigWidgets();
+    }
+
+    @Override
+    public void render(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
+        this.renderBackground(graphics, mouseX, mouseY, delta);
+        
+        // Draw title
+        graphics.drawCenteredString(this.font, this.title, this.width / 2, 20, 0xFFFFFF);
+        
+        // Draw current tab name
+        graphics.drawString(this.font, "Current Tab: " + currentTab.getDisplayName(), 20, 60, 0xAAAAAA);
+        
+        // Draw labels for current tab
+        renderTabLabels(graphics, mouseX, mouseY, delta);
+        
+        super.render(graphics, mouseX, mouseY, delta);
+    }
+
+    private void renderTabLabels(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
+        int x = 20;
+        int y = 80;
+        
+        switch (currentTab) {
+            case APPEARANCE:
+                renderAppearanceLabels(graphics, x, y);
+                break;
+            case RENDERING:
+                renderRenderingLabels(graphics, x, y);
+                break;
+            case KEYBINDS:
+                renderKeybindsLabels(graphics, x, y);
+                break;
+            case PRESETS:
+                renderPresetsLabels(graphics, x, y);
+                break;
+        }
+    }
+
+    private void renderAppearanceLabels(GuiGraphics graphics, int x, int y) {
+        graphics.drawString(this.font, "Frame Settings:", x, y, 0xFFFFFF);
+        graphics.drawString(this.font, "Adjust frame appearance", x + 10, y + 15, 0xAAAAAA);
+        
+        y += 20 + 25 + 25 + 25 + 20;
+        graphics.drawString(this.font, "Beam Settings:", x, y, 0xFFFFFF);
+        
+        y += 20 + 25 + 25 + 25 + 20;
+        graphics.drawString(this.font, "Animation:", x, y, 0xFFFFFF);
+    }
+
+    private void renderRenderingLabels(GuiGraphics graphics, int x, int y) {
+        graphics.drawString(this.font, "Distance Settings:", x, y, 0xFFFFFF);
+        graphics.drawString(this.font, "Control visibility and performance", x + 10, y + 15, 0xAAAAAA);
+        
+        y += 20 + 25 + 25 + 20;
+        graphics.drawString(this.font, "Visual Effects:", x, y, 0xFFFFFF);
+        
+        y += 20 + 25 + 25 + 20;
+        graphics.drawString(this.font, "Text Settings:", x, y, 0xFFFFFF);
+    }
+
+    private void renderKeybindsLabels(GuiGraphics graphics, int x, int y) {
+        graphics.drawString(this.font, "Key Bindings:", x, y, 0xFFFFFF);
+        graphics.drawString(this.font, "Customize your controls", x + 10, y + 15, 0xAAAAAA);
+        
+        y += 30 + 30 + 30 + 30 + 30 + 20;
+        graphics.drawString(this.font, "Click any button to change the keybinding.", x, y, 0xAAAAAA);
+        graphics.drawString(this.font, "Press ESC to cancel, or a new key to set.", x, y + 15, 0xAAAAAA);
+    }
+
+    private void renderPresetsLabels(GuiGraphics graphics, int x, int y) {
+        graphics.drawString(this.font, "Preset Management:", x, y, 0xFFFFFF);
+        graphics.drawString(this.font, "Save and load configurations", x + 10, y + 15, 0xAAAAAA);
+        
+        y += 30;
+        graphics.drawString(this.font, "Preset Name:", x, y, 0xAAAAAA);
+        
+        y += 15 + 20 + 5;
+        graphics.drawString(this.font, "Description:", x, y, 0xAAAAAA);
+    }
+
+    @Override
+    public void onClose() {
+        this.minecraft.setScreen(this.lastScreen);
+    }
+
+    private enum TabButton {
+        APPEARANCE("Appearance"),
+        RENDERING("Rendering"), 
+        KEYBINDS("Keybinds"),
+        PRESETS("Presets");
+        
+        private final String displayName;
+        
+        TabButton(String displayName) {
+            this.displayName = displayName;
+        }
+        
+        public String getDisplayName() {
+            return displayName;
+        }
+    }
+}
