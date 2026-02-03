@@ -2,14 +2,13 @@ package com.entwaypoints.ui;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.AbstractWidget;
-import net.minecraft.client.gui.narration.NarrationElementOutput;
+import net.minecraft.client.gui.components.Button;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 
 import java.util.function.Consumer;
 
-public class SimpleSlider extends AbstractWidget {
+public class SimpleSlider extends Button {
     private final double min;
     private final double max;
     public double value;
@@ -17,9 +16,13 @@ public class SimpleSlider extends AbstractWidget {
     private final Component prefix;
     private final Component suffix;
     private final Consumer<Double> onApply;
+    private boolean isDragging = false;
 
-    public SimpleSlider(int x, int y, int width, int height, Component prefix, Component suffix, double min, double max, double currentValue, double step, Consumer<Double> onApply) {
-        super(x, y, width, height, Component.empty());
+    public SimpleSlider(int x, int y, int width, int height, Component prefix, Component suffix, 
+                       double min, double max, double currentValue, double step, Consumer<Double> onApply) {
+        super(x, y, width, height, Component.empty(), 
+              button -> {}, // Empty onPress - we handle clicks manually
+              DEFAULT_NARRATION);
         this.prefix = prefix;
         this.suffix = suffix;
         this.min = min;
@@ -33,11 +36,6 @@ public class SimpleSlider extends AbstractWidget {
     private void updateMessage() {
         String valStr = String.format("%.2f", value);
         this.setMessage(Component.empty().append(prefix).append(valStr).append(suffix));
-    }
-
-    @Override
-    protected void updateWidgetNarration(NarrationElementOutput narrationElementOutput) {
-        this.defaultButtonNarrationText(narrationElementOutput);
     }
 
     public void setValueFromMouse(double mouseX) {
@@ -54,12 +52,19 @@ public class SimpleSlider extends AbstractWidget {
         this.onApply.accept(this.value);
     }
 
+    public void onClick(double mouseX, double mouseY) {
+        // Start dragging when clicked
+        isDragging = true;
+        // Update value based on click position
+        setValueFromMouse(mouseX);
+    }
+
     @Override
     public void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         // Draw background
         graphics.fill(getX(), getY(), getX() + width, getY() + height, 0xFF000000);
         // Draw border
-        int color = 0xFFFFFFFF;
+        int color = this.isHovered() ? 0xFFFFFF00 : 0xFFFFFFFF; // Yellow when hovered
         graphics.fill(getX(), getY(), getX() + width, getY() + 1, color); // Top
         graphics.fill(getX(), getY() + height - 1, getX() + width, getY() + height, color); // Bottom
         graphics.fill(getX(), getY(), getX() + 1, getY() + height, color); // Left
@@ -70,7 +75,8 @@ public class SimpleSlider extends AbstractWidget {
         int handleX = this.getX() + (int)(d * (double)(this.width - 8));
         int handleY = this.getY();
         
-        graphics.fill(handleX, handleY, handleX + 4, handleY + this.height, 0xFF00FF00); // Green handle
+        int handleColor = isDragging ? 0xFF00FFFF : 0xFF00FF00; // Cyan when dragging, green normally
+        graphics.fill(handleX, handleY, handleX + 4, handleY + this.height, handleColor);
         
         // Draw text
         int textColor = this.active ? 16777215 : 10526880;
