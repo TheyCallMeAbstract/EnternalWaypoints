@@ -1,0 +1,52 @@
+{
+  "name": "Classic",
+  "description": "Traditional Minecraft beacon appearance",
+  "beaconAppearance": {
+    "frameWidth": 1.0,
+    "frameHeight": 1.0,
+    "frameDepth": 1.0,
+    "frameOpacity": 0.8,
+    "frameEnabled": true,
+    "frameTexture": "minecraft:textures/block/glass.png",
+    "beamHeight": 256.0,
+    "beamInnerRadius": 0.2,
+    "beamOuterRadius": 0.25,
+    "beamOpacity": 0.7,
+    "beamEnabled": true,
+    "beamTexture": "minecraft:textures/entity/beacon_beam.png",
+    "rotationSpeed": 0.2,
+    "rotationEnabled": true,
+    "pulseSpeed": 0.0,
+    "pulseEnabled": false,
+    "defaultRed": 255,
+    "defaultGreen": 255,
+    "defaultBlue": 255,
+    "useWaypointColors": true
+  },
+  "rendering": {
+    "maxRenderDistance": 256.0,
+    "fadeWithDistance": true,
+    "fadeStartDistance": 64.0,
+    "limitFrameRate": true,
+    "targetFrameRate": 60,
+    "reduceParticles": false,
+    "enableGlow": true,
+    "enableShadows": false,
+    "glowIntensity": 0.5,
+    "showLabels": true,
+    "showDistance": true,
+    "labelScale": 1.0,
+    "backgroundForText": true
+  },
+  "ui": {
+    "showConfigButton": true,
+    "enableTooltips": true,
+    "panelTheme": "default",
+    "showPreviewInConfig": true,
+    "previewRotationSpeed": 1.0,
+    "autoRotatePreview": true,
+    "useAdvancedColorPicker": true,
+    "showColorHistory": true,
+    "maxColorHistory": 10
+  }
+}

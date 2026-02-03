@@ -111,7 +111,42 @@ public class EnhancedWaypointConfig {
     private static void ensureDefaultPresets() {
         if (instance.presets.isEmpty()) {
             createDefaultPresets();
-            load(); // Reload to include presets
+            // Do not call load() or loadPresetsFromFiles() here to avoid recursion loop
+            // Instead, manually add the default presets to the instance map
+            
+            // Re-create them in memory and add to map
+            PresetData classic = new PresetData();
+            classic.name = "Classic";
+            classic.description = "Traditional Minecraft beacon appearance";
+            classic.beaconAppearance = BeaconAppearance.createClassic();
+            instance.presets.put("default", classic);
+
+            PresetData neon = new PresetData();
+            neon.name = "Neon";
+            neon.description = "Bright, modern beacon with enhanced glow";
+            neon.beaconAppearance = BeaconAppearance.createNeon();
+            instance.presets.put("neon", neon);
+
+            PresetData subtle = new PresetData();
+            subtle.name = "Subtle";
+            subtle.description = "Minimal, understated beacon design";
+            subtle.beaconAppearance = BeaconAppearance.createSubtle();
+            instance.presets.put("subtle", subtle);
+        }
+    }
+
+    private static void loadPresetsFromFiles() {
+        if (PRESETS_DIR.exists() && PRESETS_DIR.isDirectory()) {
+            File[] presetFiles = PRESETS_DIR.listFiles((dir, name) -> name.endsWith(".json"));
+            if (presetFiles != null) {
+                for (File presetFile : presetFiles) {
+                    String presetId = presetFile.getName().replace(".json", "");
+                    PresetData preset = loadPreset(presetId);
+                    if (preset != null) {
+                        instance.presets.put(presetId, preset);
+                    }
+                }
+            }
         }
     }
 
