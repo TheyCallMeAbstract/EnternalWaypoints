@@ -17,6 +17,10 @@ public class WaypointConfigScreen extends Screen {
     private final Screen lastScreen;
     private EnhancedWaypointConfig config;
     
+    // GUI Scale management
+    private int originalGuiScale = -1;
+    private static final int FORCED_GUI_SCALE = 2;
+    
     // UI Components
     private WaypointPreviewWidget previewWidget;
     private TabButton currentTab = TabButton.APPEARANCE;
@@ -60,45 +64,73 @@ public class WaypointConfigScreen extends Screen {
         this.lastScreen = lastScreen;
         this.config = EnhancedWaypointConfig.getInstance();
     }
+    
+    @Override
+    public void added() {
+        super.added();
+        // Save original GUI scale and force to scale 2
+        if (this.minecraft != null && this.minecraft.options != null) {
+            originalGuiScale = this.minecraft.options.guiScale().get();
+            if (originalGuiScale != FORCED_GUI_SCALE) {
+                this.minecraft.options.guiScale().set(FORCED_GUI_SCALE);
+                this.minecraft.resizeDisplay();
+            }
+        }
+    }
+    
+    private void restoreOriginalGuiScale() {
+        if (this.minecraft != null && this.minecraft.options != null && originalGuiScale != -1) {
+            int currentScale = this.minecraft.options.guiScale().get();
+            if (currentScale != originalGuiScale) {
+                this.minecraft.options.guiScale().set(originalGuiScale);
+                this.minecraft.resizeDisplay();
+            }
+        }
+    }
 
     @Override
     public void init() {
         super.init();
         
+        int midX = this.width / 2;
+        int contentWidth = 400; // Total width of content
+        int startX = midX - contentWidth / 2;
+        
         // Create preview widget
-        previewWidget = new WaypointPreviewWidget(width - 220, 40, 180, 180);
+        // Positioned on the right side of the content area
+        previewWidget = new WaypointPreviewWidget(midX + 10, 50, 180, 180);
         
         // Create tab buttons
-        int tabX = 20;
-        int tabY = 40;
-        int tabWidth = 100;
-        int tabHeight = 20;
-        int tabSpacing = 5;
+        int tabWidth = 80;
+        int tabSpacing = 4;
+        int totalTabWidth = (tabWidth + tabSpacing) * TabButton.values().length - tabSpacing;
+        int tabStartX = midX - totalTabWidth / 2;
+        int tabY = 25;
         
         for (TabButton tab : TabButton.values()) {
             Button tabButton = Button.builder(Component.literal(tab.getDisplayName()), button -> {
                 currentTab = tab;
                 rebuildConfigWidgets();
-            }).bounds(tabX, tabY, tabWidth, tabHeight).build();
+            }).bounds(tabStartX, tabY, tabWidth, 20).build();
             
             addRenderableWidget(tabButton);
-            tabX += tabWidth + tabSpacing;
+            tabStartX += tabWidth + tabSpacing;
         }
         
-        // Create preset selector at the top
+        // Create preset selector at the top right
         presetSelector = CycleButton.builder(Component::literal)
             .withValues("default", "neon", "subtle")
             .withInitialValue(config.currentPreset)
             .withTooltip(preset -> Tooltip.create(Component.literal(getPresetDescription(preset))))
-            .create(this.width - 320, 10, 100, 20, Component.literal("Preset:"), (button, preset) -> {
+            .create(this.width - 130, 5, 120, 20, Component.literal("Preset:"), (button, preset) -> {
                 config.applyPreset(preset);
                 refreshAllWidgets();
             });
         addRenderableWidget(presetSelector);
         
-        savePresetButton = Button.builder(Component.literal("Save Preset"), button -> {
+        savePresetButton = Button.builder(Component.literal("Save"), button -> {
             openSavePresetDialog();
-        }).bounds(this.width - 210, 10, 80, 20).build();
+        }).bounds(this.width - 220, 5, 80, 20).build();
         addRenderableWidget(savePresetButton);
         
         // Build initial widgets for current tab
@@ -130,28 +162,28 @@ public class WaypointConfigScreen extends Screen {
         addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, button -> {
             config.save();
             onClose();
-        }).bounds(this.width / 2 - 50, this.height - 30, 100, 20).build());
+        }).bounds(this.width / 2 - 100, this.height - 25, 200, 20).build());
     }
 
     private void clearConfigWidgets() {
         // We need to clear renderables and children, but keep the persistent ones
-        // Since we don't have easy access to remove specific widgets, let's just clear all and re-add tabs/presets
         this.clearWidgets(); // This clears everything
         
         // Re-add tabs
-        int tabX = 20;
-        int tabY = 40;
-        int tabWidth = 100;
-        int tabHeight = 20;
-        int tabSpacing = 5;
+        int midX = this.width / 2;
+        int tabWidth = 80;
+        int tabSpacing = 4;
+        int totalTabWidth = (tabWidth + tabSpacing) * TabButton.values().length - tabSpacing;
+        int tabStartX = midX - totalTabWidth / 2;
+        int tabY = 25;
         
         for (TabButton tab : TabButton.values()) {
             Button tabButton = Button.builder(Component.literal(tab.getDisplayName()), button -> {
                 currentTab = tab;
                 rebuildConfigWidgets();
-            }).bounds(tabX, tabY, tabWidth, tabHeight).build();
+            }).bounds(tabStartX, tabY, tabWidth, 20).build();
             addRenderableWidget(tabButton);
-            tabX += tabWidth + tabSpacing;
+            tabStartX += tabWidth + tabSpacing;
         }
         
         addRenderableWidget(presetSelector);
@@ -159,23 +191,25 @@ public class WaypointConfigScreen extends Screen {
     }
 
     private void buildAppearanceTab() {
-        int x = 20;
-        int y = 80;
-        int spacing = 25;
+        int midX = this.width / 2;
+        int x = midX - 190; // Left column
+        int y = 60;
+        int spacing = 24;
+        int width = 180;
         
         // Frame Settings
-        y += 20;
+        y += 15;
         
         frameEnabledButton = CycleButton.booleanBuilder(Component.literal("Enabled"), Component.literal("Disabled"))
             .withInitialValue(config.beaconAppearance.frameEnabled)
-            .create(x, y, 150, 20, Component.literal("Frame"), (button, enabled) -> {
+            .create(x, y, width, 20, Component.literal("Frame"), (button, enabled) -> {
                 config.beaconAppearance.frameEnabled = enabled;
                 previewWidget.updateConfig();
             });
         addRenderableWidget(frameEnabledButton);
         y += spacing;
         
-        frameWidthSlider = new SimpleSlider(x, y, 150, 20, 
+        frameWidthSlider = new SimpleSlider(x, y, width, 20, 
             Component.literal("Width: "), Component.literal(""), 
             0.1, 2.0, config.beaconAppearance.frameWidth, 0.1, val -> {
                 config.beaconAppearance.frameWidth = val.floatValue();
@@ -184,7 +218,7 @@ public class WaypointConfigScreen extends Screen {
         addRenderableWidget(frameWidthSlider);
         y += spacing;
         
-        frameHeightSlider = new SimpleSlider(x, y, 150, 20, 
+        frameHeightSlider = new SimpleSlider(x, y, width, 20, 
             Component.literal("Height: "), Component.literal(""), 
             0.1, 2.0, config.beaconAppearance.frameHeight, 0.1, val -> {
                 config.beaconAppearance.frameHeight = val.floatValue();
@@ -193,28 +227,28 @@ public class WaypointConfigScreen extends Screen {
         addRenderableWidget(frameHeightSlider);
         y += spacing;
         
-        frameOpacitySlider = new SimpleSlider(x, y, 150, 20, 
+        frameOpacitySlider = new SimpleSlider(x, y, width, 20, 
             Component.literal("Opacity: "), Component.literal(""), 
             0.0, 1.0, config.beaconAppearance.frameOpacity, 0.05, val -> {
                 config.beaconAppearance.frameOpacity = val.floatValue();
                 previewWidget.updateConfig();
             });
         addRenderableWidget(frameOpacitySlider);
-        y += spacing + 20;
+        y += spacing + 15;
         
         // Beam Settings
-        y += 20;
+        y += 15;
         
         beamEnabledButton = CycleButton.booleanBuilder(Component.literal("Enabled"), Component.literal("Disabled"))
             .withInitialValue(config.beaconAppearance.beamEnabled)
-            .create(x, y, 150, 20, Component.literal("Beam"), (button, enabled) -> {
+            .create(x, y, width, 20, Component.literal("Beam"), (button, enabled) -> {
                 config.beaconAppearance.beamEnabled = enabled;
                 previewWidget.updateConfig();
             });
         addRenderableWidget(beamEnabledButton);
         y += spacing;
         
-        beamHeightSlider = new SimpleSlider(x, y, 150, 20, 
+        beamHeightSlider = new SimpleSlider(x, y, width, 20, 
             Component.literal("Height: "), Component.literal(""), 
             50, 512, config.beaconAppearance.beamHeight, 10, val -> {
                 config.beaconAppearance.beamHeight = val.floatValue();
@@ -223,7 +257,7 @@ public class WaypointConfigScreen extends Screen {
         addRenderableWidget(beamHeightSlider);
         y += spacing;
         
-        beamRadiusSlider = new SimpleSlider(x, y, 150, 20, 
+        beamRadiusSlider = new SimpleSlider(x, y, width, 20, 
             Component.literal("Radius: "), Component.literal(""), 
             0.1, 1.0, config.beaconAppearance.beamInnerRadius, 0.05, val -> {
                 config.beaconAppearance.beamInnerRadius = val.floatValue();
@@ -233,28 +267,28 @@ public class WaypointConfigScreen extends Screen {
         addRenderableWidget(beamRadiusSlider);
         y += spacing;
         
-        beamOpacitySlider = new SimpleSlider(x, y, 150, 20, 
+        beamOpacitySlider = new SimpleSlider(x, y, width, 20, 
             Component.literal("Opacity: "), Component.literal(""), 
             0.0, 1.0, config.beaconAppearance.beamOpacity, 0.05, val -> {
                 config.beaconAppearance.beamOpacity = val.floatValue();
                 previewWidget.updateConfig();
             });
         addRenderableWidget(beamOpacitySlider);
-        y += spacing + 20;
+        y += spacing + 15;
         
         // Animation Settings
-        y += 20;
+        y += 15;
         
         rotationEnabledButton = CycleButton.booleanBuilder(Component.literal("Enabled"), Component.literal("Disabled"))
             .withInitialValue(config.beaconAppearance.rotationEnabled)
-            .create(x, y, 150, 20, Component.literal("Rotation"), (button, enabled) -> {
+            .create(x, y, width, 20, Component.literal("Rotation"), (button, enabled) -> {
                 config.beaconAppearance.rotationEnabled = enabled;
                 previewWidget.updateConfig();
             });
         addRenderableWidget(rotationEnabledButton);
         y += spacing;
         
-        rotationSpeedSlider = new SimpleSlider(x, y, 150, 20, 
+        rotationSpeedSlider = new SimpleSlider(x, y, width, 20, 
             Component.literal("Speed: "), Component.literal(""), 
             0.0, 2.0, config.beaconAppearance.rotationSpeed, 0.1, val -> {
                 config.beaconAppearance.rotationSpeed = val.floatValue();
@@ -264,14 +298,16 @@ public class WaypointConfigScreen extends Screen {
     }
 
     private void buildRenderingTab() {
-        int x = 20;
-        int y = 80;
-        int spacing = 25;
+        int midX = this.width / 2;
+        int x = midX - 190;
+        int y = 60;
+        int spacing = 24;
+        int width = 180;
         
         // Distance Settings
-        y += 20;
+        y += 15;
         
-        renderDistanceSlider = new SimpleSlider(x, y, 150, 20, 
+        renderDistanceSlider = new SimpleSlider(x, y, width, 20, 
             Component.literal("Render Distance: "), Component.literal(""), 
             50, 512, config.rendering.maxRenderDistance, 10, val -> {
                 config.rendering.maxRenderDistance = val.floatValue();
@@ -281,54 +317,54 @@ public class WaypointConfigScreen extends Screen {
         
         fadeWithDistanceButton = CycleButton.booleanBuilder(Component.literal("Enabled"), Component.literal("Disabled"))
             .withInitialValue(config.rendering.fadeWithDistance)
-            .create(x, y, 150, 20, Component.literal("Distance Fade"), (button, enabled) -> {
+            .create(x, y, width, 20, Component.literal("Distance Fade"), (button, enabled) -> {
                 config.rendering.fadeWithDistance = enabled;
             });
         addRenderableWidget(fadeWithDistanceButton);
         y += spacing;
         
-        fadeDistanceSlider = new SimpleSlider(x, y, 150, 20, 
+        fadeDistanceSlider = new SimpleSlider(x, y, width, 20, 
             Component.literal("Fade Start: "), Component.literal(""), 
             20, 200, config.rendering.fadeStartDistance, 5, val -> {
                 config.rendering.fadeStartDistance = val.floatValue();
             });
         addRenderableWidget(fadeDistanceSlider);
-        y += spacing + 20;
+        y += spacing + 15;
         
         // Visual Settings
-        y += 20;
+        y += 15;
         
         enableGlowButton = CycleButton.booleanBuilder(Component.literal("Enabled"), Component.literal("Disabled"))
             .withInitialValue(config.rendering.enableGlow)
-            .create(x, y, 150, 20, Component.literal("Glow Effect"), (button, enabled) -> {
+            .create(x, y, width, 20, Component.literal("Glow Effect"), (button, enabled) -> {
                 config.rendering.enableGlow = enabled;
                 previewWidget.updateConfig();
             });
         addRenderableWidget(enableGlowButton);
         y += spacing;
         
-        glowIntensitySlider = new SimpleSlider(x, y, 150, 20, 
+        glowIntensitySlider = new SimpleSlider(x, y, width, 20, 
             Component.literal("Intensity: "), Component.literal(""), 
             0.0, 2.0, config.rendering.glowIntensity, 0.1, val -> {
                 config.rendering.glowIntensity = val.floatValue();
                 previewWidget.updateConfig();
             });
         addRenderableWidget(glowIntensitySlider);
-        y += spacing + 20;
+        y += spacing + 15;
         
         // Text Settings
-        y += 20;
+        y += 15;
         
         showLabelsButton = CycleButton.booleanBuilder(Component.literal("Enabled"), Component.literal("Disabled"))
             .withInitialValue(config.rendering.showLabels)
-            .create(x, y, 150, 20, Component.literal("Show Labels"), (button, enabled) -> {
+            .create(x, y, width, 20, Component.literal("Show Labels"), (button, enabled) -> {
                 config.rendering.showLabels = enabled;
                 previewWidget.updateConfig();
             });
         addRenderableWidget(showLabelsButton);
         y += spacing;
         
-        labelScaleSlider = new SimpleSlider(x, y, 150, 20, 
+        labelScaleSlider = new SimpleSlider(x, y, width, 20, 
             Component.literal("Scale: "), Component.literal(""), 
             0.5, 3.0, config.rendering.labelScale, 0.1, val -> {
                 config.rendering.labelScale = val.floatValue();
@@ -338,54 +374,58 @@ public class WaypointConfigScreen extends Screen {
     }
 
     private void buildKeybindsTab() {
-        int x = 20;
-        int y = 80;
-        int spacing = 30;
+        int midX = this.width / 2;
+        int x = midX - 100; // Centered
+        int y = 60;
+        int spacing = 28;
+        int width = 200;
         
-        y += 30;
+        y += 20;
         
         pingKeyButton = Button.builder(Component.literal("Ping Key: " + config.keybinds.pingKey), button -> {
             // Open keybinding dialog
-        }).bounds(x, y, 200, 20).build();
+        }).bounds(x, y, width, 20).build();
         addRenderableWidget(pingKeyButton);
         y += spacing;
         
         configKeyButton = Button.builder(Component.literal("Config Key: " + config.keybinds.configKey), button -> {
             // Open keybinding dialog
-        }).bounds(x, y, 200, 20).build();
+        }).bounds(x, y, width, 20).build();
         addRenderableWidget(configKeyButton);
         y += spacing;
         
         cycleKeyButton = Button.builder(Component.literal("Cycle Key: " + config.keybinds.cycleWaypointKey), button -> {
             // Open keybinding dialog
-        }).bounds(x, y, 200, 20).build();
+        }).bounds(x, y, width, 20).build();
         addRenderableWidget(cycleKeyButton);
         y += spacing;
         
         clearKeyButton = Button.builder(Component.literal("Clear Key: " + config.keybinds.clearWaypointsKey), button -> {
             // Open keybinding dialog
-        }).bounds(x, y, 200, 20).build();
+        }).bounds(x, y, width, 20).build();
         addRenderableWidget(clearKeyButton);
         y += spacing + 20;
     }
 
     private void buildPresetsTab() {
-        int x = 20;
-        int y = 80;
-        int spacing = 25;
+        int midX = this.width / 2;
+        int x = midX - 100; // Centered
+        int y = 60;
+        int spacing = 24;
+        int width = 200;
         
-        y += 30;
+        y += 20;
         
         // Preset name field
         y += 15;
-        presetNameField = new EditBox(this.font, x, y, 200, 20, Component.literal("Preset Name"));
+        presetNameField = new EditBox(this.font, x, y, width, 20, Component.literal("Preset Name"));
         presetNameField.setMaxLength(32);
         addRenderableWidget(presetNameField);
         y += spacing + 5;
         
         // Preset description field
         y += 15;
-        presetDescField = new EditBox(this.font, x, y, 200, 60, Component.literal("Description"));
+        presetDescField = new EditBox(this.font, x, y, width, 60, Component.literal("Description"));
         presetDescField.setMaxLength(128);
         addRenderableWidget(presetDescField);
         y += 65 + 20;
@@ -400,7 +440,7 @@ public class WaypointConfigScreen extends Screen {
                 presetNameField.setValue("");
                 presetDescField.setValue("");
             }
-        }).bounds(x, y, 200, 20).build();
+        }).bounds(x, y, width, 20).build();
         addRenderableWidget(saveNewPresetButton);
         y += spacing + 10;
         
@@ -411,7 +451,7 @@ public class WaypointConfigScreen extends Screen {
                 config.currentPreset = "default";
                 config.applyPreset("default");
             }
-        }).bounds(x, y, 200, 20).build();
+        }).bounds(x, y, width, 20).build();
         addRenderableWidget(deletePresetButton);
     }
 
@@ -467,8 +507,9 @@ public class WaypointConfigScreen extends Screen {
     }
 
     private void renderTabLabels(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
-        int x = 20;
-        int y = 80;
+        int midX = this.width / 2;
+        int x = midX - 190;
+        int y = 60;
         
         switch (currentTab) {
             case APPEARANCE:
@@ -478,10 +519,10 @@ public class WaypointConfigScreen extends Screen {
                 renderRenderingLabels(graphics, x, y);
                 break;
             case KEYBINDS:
-                renderKeybindsLabels(graphics, x, y);
+                renderKeybindsLabels(graphics, midX - 100, y);
                 break;
             case PRESETS:
-                renderPresetsLabels(graphics, x, y);
+                renderPresetsLabels(graphics, midX - 100, y);
                 break;
         }
     }
@@ -530,7 +571,15 @@ public class WaypointConfigScreen extends Screen {
 
     @Override
     public void onClose() {
+        restoreOriginalGuiScale();
         this.minecraft.setScreen(this.lastScreen);
+    }
+    
+    @Override
+    public void removed() {
+        super.removed();
+        // Ensure GUI scale is restored when screen is removed
+        restoreOriginalGuiScale();
     }
 
     private enum TabButton {

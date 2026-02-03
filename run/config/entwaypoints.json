@@ -1,0 +1,7 @@
+{
+  "autoSharePing": true,
+  "previewEnabled": true,
+  "previewOpacity": 0.5,
+  "showDistanceInPreview": true,
+  "maxPingDistance": 50.0
+}
