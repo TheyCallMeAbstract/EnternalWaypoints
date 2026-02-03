@@ -6,5 +6,10 @@ public class EnternalWaypointsClient implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
 		// This entrypoint is suitable for setting up client-specific logic, such as rendering.
+		com.entwaypoints.features.ChatWaypointManager.init();
+		com.entwaypoints.features.PingWaypointManager.init();
+		com.entwaypoints.features.DynamicWaypointSelector.init();
+		com.entwaypoints.render.WaypointRenderer.init();
+		com.entwaypoints.config.ConfigManager.load();
 	}
 }
