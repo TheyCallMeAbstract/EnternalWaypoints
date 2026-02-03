@@ -40,32 +40,7 @@ public class SimpleSlider extends AbstractWidget {
         this.defaultButtonNarrationText(narrationElementOutput);
     }
 
-    public void onClick(double mouseX, double mouseY) {
-        this.setValueFromMouse(mouseX);
-    }
-
-    public void onDrag(double mouseX, double mouseY, double dragX, double dragY) {
-        this.setValueFromMouse(mouseX);
-    }
-
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (this.active && this.visible && this.isMouseOver(mouseX, mouseY) && button == 0) {
-            this.playDownSound(Minecraft.getInstance().getSoundManager());
-            this.setValueFromMouse(mouseX);
-            return true;
-        }
-        return false;
-    }
-
-    public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
-        if (this.active && this.visible && button == 0) {
-            this.setValueFromMouse(mouseX);
-            return true;
-        }
-        return false;
-    }
-
-    private void setValueFromMouse(double mouseX) {
+    public void setValueFromMouse(double mouseX) {
         double d = (mouseX - (double)(this.getX() + 4)) / (double)(this.width - 8);
         double e = Mth.clamp(d, 0.0, 1.0);
         double newValue = min + e * (max - min);

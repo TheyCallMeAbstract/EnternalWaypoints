@@ -6,18 +6,18 @@
   "maxPingDistance": 50.0,
   "beaconAppearance": {
     "frameWidth": 1.0,
-    "frameHeight": 0.5,
+    "frameHeight": 1.0,
     "frameDepth": 1.0,
-    "frameOpacity": 0.4,
+    "frameOpacity": 0.8,
     "frameEnabled": true,
     "frameTexture": "minecraft:textures/block/glass.png",
     "beamHeight": 256.0,
-    "beamInnerRadius": 0.1,
-    "beamOuterRadius": 0.15,
-    "beamOpacity": 0.3,
+    "beamInnerRadius": 0.2,
+    "beamOuterRadius": 0.25,
+    "beamOpacity": 0.7,
     "beamEnabled": true,
     "beamTexture": "minecraft:textures/entity/beacon_beam.png",
-    "rotationSpeed": 0.1,
+    "rotationSpeed": 0.2,
     "rotationEnabled": true,
     "pulseSpeed": 0.0,
     "pulseEnabled": false,
@@ -60,7 +60,7 @@
     "precision_modifier": "key.keyboard.left.shift",
     "speed_modifier": "key.keyboard.left.control"
   },
-  "currentPreset": "subtle",
+  "currentPreset": "default",
   "presets": {
     "default": {
       "name": "Classic",

@@ -76,6 +76,9 @@ public class WaypointConfigScreen extends Screen {
                 this.minecraft.resizeDisplay();
             }
         }
+        
+        // Note: Slider mouse handling is done through the widget's built-in event handling
+        // The forced GUI scale ensures coordinates match between mouse and widgets
     }
     
     private void restoreOriginalGuiScale() {
@@ -568,6 +571,8 @@ public class WaypointConfigScreen extends Screen {
         y += 15 + 20 + 5;
         graphics.drawString(this.font, "Description:", x, y, 0xAAAAAA);
     }
+    
+
 
     @Override
     public void onClose() {
