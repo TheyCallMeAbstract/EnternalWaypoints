@@ -451,7 +451,10 @@ public class WaypointConfigScreen extends Screen {
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
-        this.renderBackground(graphics, mouseX, mouseY, delta);
+        // Do not call renderBackground manually as super.render() handles it
+        // this.renderBackground(graphics, mouseX, mouseY, delta);
+        
+        super.render(graphics, mouseX, mouseY, delta);
         
         // Draw title
         graphics.drawCenteredString(this.font, this.title, this.width / 2, 20, 0xFFFFFF);
@@ -461,8 +464,6 @@ public class WaypointConfigScreen extends Screen {
         
         // Draw labels for current tab
         renderTabLabels(graphics, mouseX, mouseY, delta);
-        
-        super.render(graphics, mouseX, mouseY, delta);
     }
 
     private void renderTabLabels(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
