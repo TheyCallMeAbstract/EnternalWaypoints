@@ -76,4 +76,8 @@ public class ChatWaypointManager {
         temporaryWaypoints.removeIf(Waypoint::isExpired);
         return temporaryWaypoints;
     }
+
+    public static void clear() {
+        temporaryWaypoints.clear();
+    }
 }

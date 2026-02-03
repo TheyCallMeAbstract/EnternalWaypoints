@@ -3,14 +3,12 @@ package com.entwaypoints.render;
 import com.entwaypoints.data.Waypoint;
 import com.entwaypoints.features.ChatWaypointManager;
 import com.entwaypoints.features.DynamicWaypointSelector;
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.*;
 import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.blockentity.BeaconRenderer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -18,14 +16,13 @@ import org.joml.Matrix4f;
 
 import java.awt.Color;
 
-import com.entwaypoints.mixin.client.BeaconRendererAccessor;
-import net.minecraft.client.renderer.blockentity.BeaconRenderer;
 import net.minecraft.resources.ResourceLocation;
 
 import com.entwaypoints.features.PingWaypointManager;
 import com.entwaypoints.config.EnhancedWaypointConfig;
 
 public class WaypointRenderer {
+    private static final ResourceLocation BEAM_LOCATION = ResourceLocation.parse("textures/entity/beacon_beam.png");
 
     public static void init() {
         WorldRenderEvents.BEFORE_DEBUG_RENDER.register(context -> {
@@ -57,10 +54,10 @@ public class WaypointRenderer {
         float rotation = (-time * 0.2f - (float)Math.floor(-time * 0.1f));
         
         // Outer beam
-        drawBeamSegment(poseStack, bufferSource, BeaconRenderer.BEAM_LOCATION, r, g, b, a * 0.125f, 0, (int)height, rotation, innerRadius, outerRadius);
+        drawBeamSegment(poseStack, bufferSource, BEAM_LOCATION, r, g, b, a * 0.125f, 0, (int)height, rotation, innerRadius, outerRadius);
         
         // Inner beam
-        drawBeamSegment(poseStack, bufferSource, BeaconRenderer.BEAM_LOCATION, r, g, b, a, 0, (int)height, rotation, innerRadius, innerRadius);
+        drawBeamSegment(poseStack, bufferSource, BEAM_LOCATION, r, g, b, a, 0, (int)height, rotation, innerRadius, innerRadius);
     }
 
     private static void renderWaypoints(PoseStack poseStack, Vec3 cameraPos, net.minecraft.client.renderer.SubmitNodeCollector submitNodeCollector) {
@@ -189,10 +186,10 @@ public class WaypointRenderer {
         float opacity = config.beaconAppearance.beamOpacity;
         
         // Outer beam (translucent)
-        drawBeamSegment(poseStack, submitNodeCollector, BeaconRenderer.BEAM_LOCATION, r, g, b, opacity * 0.125f, 0, (int)height, rotation, innerRadius, outerRadius);
+        drawBeamSegment(poseStack, submitNodeCollector, BEAM_LOCATION, r, g, b, opacity * 0.125f, 0, (int)height, rotation, innerRadius, outerRadius);
         
         // Inner beam
-        drawBeamSegment(poseStack, submitNodeCollector, BeaconRenderer.BEAM_LOCATION, r, g, b, opacity, 0, (int)height, rotation, innerRadius, innerRadius);
+        drawBeamSegment(poseStack, submitNodeCollector, BEAM_LOCATION, r, g, b, opacity, 0, (int)height, rotation, innerRadius, innerRadius);
     }
 
     private static void drawBeamSegment(PoseStack poseStack, net.minecraft.client.renderer.SubmitNodeCollector submitNodeCollector, ResourceLocation texture, float r, float g, float b, float alpha, int yOffset, int height, float rotation, float innerRadius, float outerRadius) {

@@ -9,6 +9,7 @@ public class EnternalWaypointsClient implements ClientModInitializer {
 		com.entwaypoints.features.ChatWaypointManager.init();
 		com.entwaypoints.features.PingWaypointManager.init();
 		com.entwaypoints.features.DynamicWaypointSelector.init();
+		com.entwaypoints.features.KeybindManager.init();
 		com.entwaypoints.render.WaypointRenderer.init();
 		com.entwaypoints.config.EnhancedWaypointConfig.load();
 	}
