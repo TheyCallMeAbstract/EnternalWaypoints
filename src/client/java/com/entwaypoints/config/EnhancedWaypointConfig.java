@@ -17,8 +17,24 @@ import java.util.Map;
  * Supports beacon appearance, behavior, UI, and presets
  */
 public class EnhancedWaypointConfig {
-    private static final File CONFIG_FILE = FabricLoader.getInstance().getConfigDir().resolve("entwaypoints-enhanced.json").toFile();
-    private static final File PRESETS_DIR = FabricLoader.getInstance().getConfigDir().resolve("entwaypoints-presets").toFile();
+    private static File getConfigFile() {
+        try {
+            return FabricLoader.getInstance().getConfigDir().resolve("entwaypoints-enhanced.json").toFile();
+        } catch (Exception e) {
+            return new File("entwaypoints-enhanced.json");
+        }
+    }
+    
+    private static File getPresetsDir() {
+        try {
+            return FabricLoader.getInstance().getConfigDir().resolve("entwaypoints-presets").toFile();
+        } catch (Exception e) {
+            return new File("entwaypoints-presets");
+        }
+    }
+    
+    private static final File CONFIG_FILE = getConfigFile();
+    private static final File PRESETS_DIR = getPresetsDir();
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
     // Core functionality settings
@@ -175,6 +191,12 @@ public class EnhancedWaypointConfig {
         PresetData preset = loadPreset(id);
         if (preset != null) {
             this.beaconAppearance = preset.beaconAppearance;
+            if (preset.rendering != null) {
+                this.rendering = preset.rendering;
+            }
+            if (preset.ui != null) {
+                this.ui = preset.ui;
+            }
             this.currentPreset = id;
             save();
         }
@@ -299,6 +321,9 @@ public class EnhancedWaypointConfig {
         public boolean showPreviewInConfig = true;
         public float previewRotationSpeed = 1.0f;
         public boolean autoRotatePreview = true;
+        public float cameraDistance = 15.0f;
+        public float cameraYaw = 45.0f;
+        public float cameraPitch = 30.0f;
         
         // Color Picker Settings
         public boolean useAdvancedColorPicker = true;
