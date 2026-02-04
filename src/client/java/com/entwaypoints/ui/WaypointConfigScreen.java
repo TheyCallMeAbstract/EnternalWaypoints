@@ -22,7 +22,6 @@ public class WaypointConfigScreen extends Screen {
     private static final int FORCED_GUI_SCALE = 2;
     
     // UI Components
-    private WaypointPreviewWidget previewWidget;
     private TabButton currentTab = TabButton.APPEARANCE;
     
     // Appearance Tab Components
@@ -99,10 +98,6 @@ public class WaypointConfigScreen extends Screen {
         int contentWidth = 400; // Total width of content
         int startX = midX - contentWidth / 2;
         
-        // Create preview widget
-        // Positioned on the right side of the content area
-        previewWidget = new WaypointPreviewWidget(midX + 10, 50, 180, 180);
-        
         // Create tab buttons
         int tabWidth = 80;
         int tabSpacing = 4;
@@ -120,9 +115,16 @@ public class WaypointConfigScreen extends Screen {
             tabStartX += tabWidth + tabSpacing;
         }
         
-        // Create preset selector at the top right
+        // Create preset selector at the top right with all available presets
+        java.util.List<String> presetList = new java.util.ArrayList<>(config.presets.keySet());
+        if (presetList.isEmpty()) {
+            presetList.add("default");
+            presetList.add("neon");
+            presetList.add("subtle");
+        }
+        
         presetSelector = CycleButton.builder(Component::literal)
-            .withValues("default", "neon", "subtle")
+            .withValues(presetList)
             .withInitialValue(config.currentPreset)
             .withTooltip(preset -> Tooltip.create(Component.literal(getPresetDescription(preset))))
             .create(this.width - 130, 5, 120, 20, Component.literal("Preset:"), (button, preset) -> {
@@ -159,9 +161,7 @@ public class WaypointConfigScreen extends Screen {
                 break;
         }
         
-        // Always add preview widget and close button
-        addRenderableWidget(previewWidget);
-        
+        // Always add close button
         addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, button -> {
             config.save();
             onClose();
@@ -207,7 +207,7 @@ public class WaypointConfigScreen extends Screen {
             .withInitialValue(config.beaconAppearance.frameEnabled)
             .create(x, y, width, 20, Component.literal("Frame"), (button, enabled) -> {
                 config.beaconAppearance.frameEnabled = enabled;
-                previewWidget.updateConfig();
+                ;
             });
         addRenderableWidget(frameEnabledButton);
         y += spacing;
@@ -216,7 +216,7 @@ public class WaypointConfigScreen extends Screen {
             Component.literal("Width: "), Component.literal(""), 
             0.1, 2.0, config.beaconAppearance.frameWidth, 0.1, val -> {
                 config.beaconAppearance.frameWidth = val.floatValue();
-                previewWidget.updateConfig();
+                ;
             });
         addRenderableWidget(frameWidthSlider);
         y += spacing;
@@ -225,7 +225,7 @@ public class WaypointConfigScreen extends Screen {
             Component.literal("Height: "), Component.literal(""), 
             0.1, 2.0, config.beaconAppearance.frameHeight, 0.1, val -> {
                 config.beaconAppearance.frameHeight = val.floatValue();
-                previewWidget.updateConfig();
+                ;
             });
         addRenderableWidget(frameHeightSlider);
         y += spacing;
@@ -234,7 +234,7 @@ public class WaypointConfigScreen extends Screen {
             Component.literal("Opacity: "), Component.literal(""), 
             0.0, 1.0, config.beaconAppearance.frameOpacity, 0.05, val -> {
                 config.beaconAppearance.frameOpacity = val.floatValue();
-                previewWidget.updateConfig();
+                ;
             });
         addRenderableWidget(frameOpacitySlider);
         y += spacing + 15;
@@ -246,7 +246,7 @@ public class WaypointConfigScreen extends Screen {
             .withInitialValue(config.beaconAppearance.beamEnabled)
             .create(x, y, width, 20, Component.literal("Beam"), (button, enabled) -> {
                 config.beaconAppearance.beamEnabled = enabled;
-                previewWidget.updateConfig();
+                ;
             });
         addRenderableWidget(beamEnabledButton);
         y += spacing;
@@ -255,7 +255,7 @@ public class WaypointConfigScreen extends Screen {
             Component.literal("Height: "), Component.literal(""), 
             50, 512, config.beaconAppearance.beamHeight, 10, val -> {
                 config.beaconAppearance.beamHeight = val.floatValue();
-                previewWidget.updateConfig();
+                ;
             });
         addRenderableWidget(beamHeightSlider);
         y += spacing;
@@ -265,7 +265,7 @@ public class WaypointConfigScreen extends Screen {
             0.1, 1.0, config.beaconAppearance.beamInnerRadius, 0.05, val -> {
                 config.beaconAppearance.beamInnerRadius = val.floatValue();
                 config.beaconAppearance.beamOuterRadius = val.floatValue() + 0.05f;
-                previewWidget.updateConfig();
+                ;
             });
         addRenderableWidget(beamRadiusSlider);
         y += spacing;
@@ -274,7 +274,7 @@ public class WaypointConfigScreen extends Screen {
             Component.literal("Opacity: "), Component.literal(""), 
             0.0, 1.0, config.beaconAppearance.beamOpacity, 0.05, val -> {
                 config.beaconAppearance.beamOpacity = val.floatValue();
-                previewWidget.updateConfig();
+                ;
             });
         addRenderableWidget(beamOpacitySlider);
         y += spacing + 15;
@@ -286,7 +286,7 @@ public class WaypointConfigScreen extends Screen {
             .withInitialValue(config.beaconAppearance.rotationEnabled)
             .create(x, y, width, 20, Component.literal("Rotation"), (button, enabled) -> {
                 config.beaconAppearance.rotationEnabled = enabled;
-                previewWidget.updateConfig();
+                ;
             });
         addRenderableWidget(rotationEnabledButton);
         y += spacing;
@@ -295,7 +295,7 @@ public class WaypointConfigScreen extends Screen {
             Component.literal("Speed: "), Component.literal(""), 
             0.0, 2.0, config.beaconAppearance.rotationSpeed, 0.1, val -> {
                 config.beaconAppearance.rotationSpeed = val.floatValue();
-                previewWidget.updateConfig();
+                ;
             });
         addRenderableWidget(rotationSpeedSlider);
     }
@@ -341,7 +341,7 @@ public class WaypointConfigScreen extends Screen {
             .withInitialValue(config.rendering.enableGlow)
             .create(x, y, width, 20, Component.literal("Glow Effect"), (button, enabled) -> {
                 config.rendering.enableGlow = enabled;
-                previewWidget.updateConfig();
+                ;
             });
         addRenderableWidget(enableGlowButton);
         y += spacing;
@@ -350,7 +350,7 @@ public class WaypointConfigScreen extends Screen {
             Component.literal("Intensity: "), Component.literal(""), 
             0.0, 2.0, config.rendering.glowIntensity, 0.1, val -> {
                 config.rendering.glowIntensity = val.floatValue();
-                previewWidget.updateConfig();
+                ;
             });
         addRenderableWidget(glowIntensitySlider);
         y += spacing + 15;
@@ -362,7 +362,7 @@ public class WaypointConfigScreen extends Screen {
             .withInitialValue(config.rendering.showLabels)
             .create(x, y, width, 20, Component.literal("Show Labels"), (button, enabled) -> {
                 config.rendering.showLabels = enabled;
-                previewWidget.updateConfig();
+                ;
             });
         addRenderableWidget(showLabelsButton);
         y += spacing;
@@ -371,7 +371,7 @@ public class WaypointConfigScreen extends Screen {
             Component.literal("Scale: "), Component.literal(""), 
             0.5, 3.0, config.rendering.labelScale, 0.1, val -> {
                 config.rendering.labelScale = val.floatValue();
-                previewWidget.updateConfig();
+                ;
             });
         addRenderableWidget(labelScaleSlider);
     }
@@ -385,26 +385,54 @@ public class WaypointConfigScreen extends Screen {
         
         y += 20;
         
-        pingKeyButton = Button.builder(Component.literal("Ping Key: " + config.keybinds.pingKey), button -> {
-            // Open keybinding dialog
+        // Use friendly key names from KeybindManager
+        String pingKeyName = com.entwaypoints.features.KeybindManager.getFriendlyKeyName(config.keybinds.pingKey);
+        String configKeyName = com.entwaypoints.features.KeybindManager.getFriendlyKeyName(config.keybinds.configKey);
+        String cycleKeyName = com.entwaypoints.features.KeybindManager.getFriendlyKeyName(config.keybinds.cycleWaypointKey);
+        String clearKeyName = com.entwaypoints.features.KeybindManager.getFriendlyKeyName(config.keybinds.clearWaypointsKey);
+        
+        pingKeyButton = Button.builder(Component.literal("Ping Waypoint: " + pingKeyName), button -> {
+            // Keybinding is managed through Minecraft's Controls menu
+            // Show message directing user to Options > Controls
+            if (minecraft != null && minecraft.player != null) {
+                minecraft.player.displayClientMessage(
+                    Component.literal("§eChange keybindings in Options > Controls > Eternal Waypoints"), 
+                    true
+                );
+            }
         }).bounds(x, y, width, 20).build();
         addRenderableWidget(pingKeyButton);
         y += spacing;
         
-        configKeyButton = Button.builder(Component.literal("Config Key: " + config.keybinds.configKey), button -> {
-            // Open keybinding dialog
+        configKeyButton = Button.builder(Component.literal("Open Config: " + configKeyName), button -> {
+            if (minecraft != null && minecraft.player != null) {
+                minecraft.player.displayClientMessage(
+                    Component.literal("§eChange keybindings in Options > Controls > Eternal Waypoints"), 
+                    true
+                );
+            }
         }).bounds(x, y, width, 20).build();
         addRenderableWidget(configKeyButton);
         y += spacing;
         
-        cycleKeyButton = Button.builder(Component.literal("Cycle Key: " + config.keybinds.cycleWaypointKey), button -> {
-            // Open keybinding dialog
+        cycleKeyButton = Button.builder(Component.literal("Cycle Waypoints: " + cycleKeyName), button -> {
+            if (minecraft != null && minecraft.player != null) {
+                minecraft.player.displayClientMessage(
+                    Component.literal("§eChange keybindings in Options > Controls > Eternal Waypoints"), 
+                    true
+                );
+            }
         }).bounds(x, y, width, 20).build();
         addRenderableWidget(cycleKeyButton);
         y += spacing;
         
-        clearKeyButton = Button.builder(Component.literal("Clear Key: " + config.keybinds.clearWaypointsKey), button -> {
-            // Open keybinding dialog
+        clearKeyButton = Button.builder(Component.literal("Clear Waypoints: " + clearKeyName), button -> {
+            if (minecraft != null && minecraft.player != null) {
+                minecraft.player.displayClientMessage(
+                    Component.literal("§eChange keybindings in Options > Controls > Eternal Waypoints"), 
+                    true
+                );
+            }
         }).bounds(x, y, width, 20).build();
         addRenderableWidget(clearKeyButton);
         y += spacing + 20;
@@ -442,6 +470,8 @@ public class WaypointConfigScreen extends Screen {
                 config.saveAsPreset(id, name, desc);
                 presetNameField.setValue("");
                 presetDescField.setValue("");
+                // Refresh preset selector to include new preset
+                refreshPresetSelector();
             }
         }).bounds(x, y, width, 20).build();
         addRenderableWidget(saveNewPresetButton);
@@ -458,10 +488,34 @@ public class WaypointConfigScreen extends Screen {
         addRenderableWidget(deletePresetButton);
     }
 
+    private void refreshPresetSelector() {
+        // Remove old preset selector and recreate with updated values
+        if (presetSelector != null) {
+            this.removeWidget(presetSelector);
+        }
+        
+        java.util.List<String> presetList = new java.util.ArrayList<>(config.presets.keySet());
+        if (presetList.isEmpty()) {
+            presetList.add("default");
+            presetList.add("neon");
+            presetList.add("subtle");
+        }
+        
+        presetSelector = CycleButton.builder(Component::literal)
+            .withValues(presetList)
+            .withInitialValue(config.currentPreset)
+            .withTooltip(preset -> Tooltip.create(Component.literal(getPresetDescription(preset))))
+            .create(this.width - 130, 5, 120, 20, Component.literal("Preset:"), (button, preset) -> {
+                config.applyPreset(preset);
+                refreshAllWidgets();
+            });
+        addRenderableWidget(presetSelector);
+    }
+
     private void refreshAllWidgets() {
         // Refresh all widget values from current config
-        previewWidget.updateConfig();
         
+        // Update Appearance tab widgets
         if (frameWidthSlider != null) {
             frameWidthSlider.setValue(config.beaconAppearance.frameWidth);
             frameHeightSlider.setValue(config.beaconAppearance.frameHeight);
@@ -476,9 +530,34 @@ public class WaypointConfigScreen extends Screen {
             rotationSpeedSlider.setValue(config.beaconAppearance.rotationSpeed);
             rotationEnabledButton.setValue(config.beaconAppearance.rotationEnabled);
         }
+        
+        // Update Rendering tab widgets
+        if (renderDistanceSlider != null) {
+            renderDistanceSlider.setValue(config.rendering.maxRenderDistance);
+            fadeWithDistanceButton.setValue(config.rendering.fadeWithDistance);
+            fadeDistanceSlider.setValue(config.rendering.fadeStartDistance);
+            enableGlowButton.setValue(config.rendering.enableGlow);
+            glowIntensitySlider.setValue(config.rendering.glowIntensity);
+            showLabelsButton.setValue(config.rendering.showLabels);
+            labelScaleSlider.setValue(config.rendering.labelScale);
+        }
+        
+        // Update preset selector
+        if (presetSelector != null) {
+            presetSelector.setValue(config.currentPreset);
+        }
     }
 
     private String getPresetDescription(String preset) {
+        // First check if it's a custom preset in the config
+        if (config.presets.containsKey(preset)) {
+            EnhancedWaypointConfig.PresetData data = config.presets.get(preset);
+            if (data != null && data.description != null && !data.description.isEmpty()) {
+                return data.description;
+            }
+        }
+        
+        // Fall back to built-in descriptions
         switch (preset) {
             case "default": return "Traditional Minecraft beacon appearance";
             case "neon": return "Bright, modern beacon with enhanced glow";
@@ -507,6 +586,30 @@ public class WaypointConfigScreen extends Screen {
         
         // Draw labels for current tab
         renderTabLabels(graphics, mouseX, mouseY, delta);
+    }
+
+    @Override
+    public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent event, boolean handled) {
+        // Pass to UI widgets
+        return super.mouseClicked(event, handled);
+    }
+    
+    @Override
+    public boolean mouseDragged(net.minecraft.client.input.MouseButtonEvent event, double deltaX, double deltaY) {
+        // Pass to UI widgets
+        return super.mouseDragged(event, deltaX, deltaY);
+    }
+    
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double deltaX, double deltaY) {
+        // Pass to UI widgets
+        return super.mouseScrolled(mouseX, mouseY, deltaX, deltaY);
+    }
+    
+    @Override
+    public boolean mouseReleased(net.minecraft.client.input.MouseButtonEvent event) {
+        // Pass to UI widgets
+        return super.mouseReleased(event);
     }
 
     private void renderTabLabels(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
@@ -554,11 +657,12 @@ public class WaypointConfigScreen extends Screen {
 
     private void renderKeybindsLabels(GuiGraphics graphics, int x, int y) {
         graphics.drawString(this.font, "Key Bindings:", x, y, 0xFFFFFF);
-        graphics.drawString(this.font, "Customize your controls", x + 10, y + 15, 0xAAAAAA);
+        graphics.drawString(this.font, "View current key assignments", x + 10, y + 15, 0xAAAAAA);
         
         y += 30 + 30 + 30 + 30 + 30 + 20;
-        graphics.drawString(this.font, "Click any button to change the keybinding.", x, y, 0xAAAAAA);
-        graphics.drawString(this.font, "Press ESC to cancel, or a new key to set.", x, y + 15, 0xAAAAAA);
+        graphics.drawString(this.font, "To change keybindings:", x, y, 0xFFFFFF);
+        graphics.drawString(this.font, "Options > Controls > Eternal Waypoints", x, y + 15, 0xAAAAAA);
+        graphics.drawString(this.font, "Click any button above for a reminder.", x, y + 30, 0xAAAAAA);
     }
 
     private void renderPresetsLabels(GuiGraphics graphics, int x, int y) {
